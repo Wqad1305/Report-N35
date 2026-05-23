@@ -1,0 +1,176 @@
+Cách làm :
+Tạo SQL
+→ Tạo WPF
+→ Cài EF
+→ Tạo Model
+→ Tạo DbContext kết nối SQL
+→ Làm giao diện
+→ Tạo ViewModel
+→ Binding
+→ Thêm/Sửa/Xóa
+→ Test
+====================================================
+B1. Tạo database SQL Server
+
+Mục đích: tạo nơi lưu dữ liệu khoa.
+
+Tạo database:
+
+CREATE DATABASE QuanLyKhoa
+GO
+
+USE QuanLyKhoa
+GO
+
+Tạo bảng:
+
+CREATE TABLE Khoa
+(
+    MaKhoa VARCHAR(20) PRIMARY KEY,
+    TenKhoa NVARCHAR(100)
+)
+
+Thêm dữ liệu mẫu:
+
+INSERT INTO Khoa VALUES
+('CNTP',N'Công nghệ thực phẩm'),
+('CNTT',N'Công nghệ thông tin'),
+('HH',N'Hóa học')
+
+Hiểu: SQL dùng để lưu dữ liệu.
+
+B2. Tạo project WPF
+
+Visual Studio:
+
+Create New Project
+→ WPF App (.NET)
+
+Đặt tên:
+
+QuanLyKhoa
+
+=> đây là phần giao diện desktop.
+
+B3. Cài thư viện kết nối SQL
+
+Vào:
+
+Tools
+→ NuGet Package Manager
+→ Manage NuGet Packages
+
+Cài:
+
+Microsoft.EntityFrameworkCore.SqlServer
+Microsoft.EntityFrameworkCore.Tools
+
+Hiểu: dùng Entity Framework để kết nối SQL dễ hơn.
+
+B4. Tạo Model
+
+Tạo folder:
+
+Models
+
+Tạo file:
+
+Khoa.cs
+
+Code:
+
+public class Khoa
+{
+    public string MaKhoa { get; set; }
+    public string TenKhoa { get; set; }
+}
+
+=> Model là dữ liệu tương ứng bảng SQL.
+
+B5. Tạo kết nối database (DbContext)
+
+Tạo file:
+
+QuanLyKhoaContext.cs
+
+Code:
+
+using Microsoft.EntityFrameworkCore;
+
+public class QuanLyKhoaContext : DbContext
+{
+    public DbSet<Khoa> Khoas { get; set; }
+
+    protected override void OnConfiguring(
+        DbContextOptionsBuilder optionsBuilder)
+    {
+        optionsBuilder.UseSqlServer(
+            @"Server=.;Database=QuanLyKhoa;
+            Trusted_Connection=True;");
+    }
+}
+
+Hiểu: bước này để WPF nói chuyện với SQL Server.
+
+B6. Thiết kế giao diện (View)
+
+Trong MainWindow.xaml tạo:
+
+TextBox mã khoa
+TextBox tên khoa
+Button Thêm/Sửa/Xóa
+DataGrid
+
+Hiểu: đây là phần người dùng nhìn thấy.
+
+B7. Tạo ViewModel
+
+Tạo folder:
+
+ViewModels
+
+Tạo:
+
+KhoaViewModel.cs
+
+Nhiệm vụ:
+
+Load dữ liệu SQL
+Thêm/Sửa/Xóa
+Binding dữ liệu
+
+Ví dụ load:
+
+context.Khoas.ToList();
+
+Hiểu: ViewModel xử lý logic.
+
+B8. Binding dữ liệu
+
+TextBox:
+
+<TextBox Text="{Binding MaKhoa}" />
+
+DataGrid:
+
+<DataGrid ItemsSource="{Binding DanhSachKhoa}" />
+
+Hiểu: dữ liệu tự đồng bộ giữa giao diện và code.
+
+B9. Làm CRUD
+Thêm
+
+Nhập dữ liệu → lưu SQL.
+
+Sửa
+
+Chọn dòng → sửa → update.
+
+Xóa
+
+Chọn dòng → delete.
+
+B10. Test chương trình
+
+Kiểm tra:
+
